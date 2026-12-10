@@ -14,7 +14,7 @@ EMBED_DIM = 3072
 
 splitter = SentenceSplitter(chunk_size=1000, chunk_overlap=200)
 
-def load_and_check_pdf(path: str): 
+def load_and_chunk_pdf(path: str): 
     docs = PDFReader().load_data(file=path)
     texts = []
     for d in docs: 

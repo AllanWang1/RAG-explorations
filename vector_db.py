@@ -10,7 +10,7 @@ class QdrantStorage:
             self.client.create_collection(
                 collection_name=self.collection, 
                 # This is what's used to compare the distance between vectors, use cosine for the embeddings
-                vectors_config=VectorParams(size=dim, distance=Distance.CONSINE),
+                vectors_config=VectorParams(size=dim, distance=Distance.COSINE),
             )
             
     def upsert(self, ids, vectors, payloads): 
