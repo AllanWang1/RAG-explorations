@@ -70,7 +70,7 @@ async def rag_query_pdf(context: inngest.Context):
     )
     
     adapter = ai.openai.Adapter(
-        auth_keys=os.getenv("OPENAI_API_KEY"),
+        auth_key=os.getenv("OPENAI_API_KEY"),
         model="gpt-4o-mini",
     )
     
@@ -93,4 +93,4 @@ async def rag_query_pdf(context: inngest.Context):
 # Set up normal API via FastAPI, requests are sent to Inngest for processing and then sent to our own
 app = FastAPI()
 
-inngest.fast_api.serve(app, inngest_client, [rag_ingest_pdf])
+inngest.fast_api.serve(app, inngest_client, [rag_ingest_pdf, rag_query_pdf])

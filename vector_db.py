@@ -19,13 +19,13 @@ class QdrantStorage:
         self.client.upsert(self.collection, points=points)
     
     def search(self, query_vector, top_k: int = 5): 
-        results = self.client.search(
+        results = self.client.query_points(
             collection_name=self.collection,
-            query_vector=query_vector, 
+            query=query_vector, 
             with_payload=True,
             # Only look for top k results in the vector database
             limit=top_k
-        )
+        ).points
         contexts = []
         sources = set()
         for r in results: 
