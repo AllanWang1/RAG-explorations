@@ -7,6 +7,8 @@ from dotenv import load_dotenv
 import uuid
 import os
 import datetime
+from data_loader import load_and_check_pdf, embed_texts
+from vector_db import QdrantStorage
 
 load_dotenv()
 
