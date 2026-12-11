@@ -1,5 +1,13 @@
 from qdrant_client import QdrantClient
-from qdrant_client.models import VectorParams, Distance, PointStruct
+from qdrant_client.models import (
+    VectorParams,
+    Distance,
+    PointStruct,
+    Filter,
+    FieldCondition,
+    MatchAny,
+    FilterSelector,
+)
 
 class QdrantStorage: 
     # This is just for local dev
@@ -53,6 +61,27 @@ class QdrantStorage:
                 sources.items(), key=lambda item: item[1]["filename"].lower()
             )
         ]
+
+    def delete_sources(self, source_ids: list[str]):
+        """Delete every stored chunk belonging to the selected source IDs."""
+        source_ids = list(dict.fromkeys(source_ids))
+        if not source_ids:
+            return None
+
+        return self.client.delete(
+            collection_name=self.collection,
+            points_selector=FilterSelector(
+                filter=Filter(
+                    must=[
+                        FieldCondition(
+                            key="source",
+                            match=MatchAny(any=source_ids),
+                        )
+                    ]
+                )
+            ),
+            wait=True,
+        )
 
     def search(self, query_vector, top_k: int = 5):
         results = self.client.query_points(

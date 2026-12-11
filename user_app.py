@@ -108,6 +108,37 @@ if indexed_files:
         hide_index=True,
         use_container_width=True,
     )
+
+    with st.expander("Manage indexed PDFs"):
+        file_details = {item["source_id"]: item for item in indexed_files}
+        with st.form("delete_indexed_pdfs"):
+            selected_sources = st.multiselect(
+                "Select PDFs to remove",
+                options=list(file_details),
+                format_func=lambda source_id: (
+                    f"{file_details[source_id]['filename']} "
+                    f"({file_details[source_id]['chunks']} chunks)"
+                ),
+            )
+            confirm_delete = st.checkbox(
+                "I understand this permanently deletes the selected data from Qdrant."
+            )
+            delete_submitted = st.form_submit_button("Delete selected PDFs")
+
+        if delete_submitted:
+            if not selected_sources:
+                st.warning("Select at least one PDF to delete.")
+            elif not confirm_delete:
+                st.warning("Confirm the deletion by checking the box above.")
+            elif qdrant is None:
+                st.error("Cannot connect to Qdrant, so no data was deleted.")
+            else:
+                try:
+                    qdrant.delete_sources(selected_sources)
+                    st.success(f"Deleted {len(selected_sources)} PDF(s) from Qdrant.")
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"Could not delete the selected PDFs: {exc}")
 else:
     st.info("No PDFs are indexed in this Qdrant collection yet.")
 
