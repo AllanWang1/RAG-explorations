@@ -18,7 +18,43 @@ class QdrantStorage:
         points = [PointStruct(id=ids[i], vector=vectors[i], payload=payloads[i]) for i in range(len(ids))]
         self.client.upsert(self.collection, points=points)
     
-    def search(self, query_vector, top_k: int = 5): 
+    def list_sources(self):
+        """List distinct indexed documents and count their stored chunks."""
+        sources = {}
+        offset = None
+
+        while True:
+            points, offset = self.client.scroll(
+                collection_name=self.collection,
+                limit=256,
+                offset=offset,
+                with_payload=["source", "filename"],
+                with_vectors=False,
+            )
+
+            for point in points:
+                payload = point.payload or {}
+                source_id = payload.get("source")
+                if not source_id:
+                    continue
+
+                fallback_name = str(source_id).rstrip("/").rsplit("/", 1)[-1]
+                filename = payload.get("filename") or fallback_name or str(source_id)
+                if source_id not in sources:
+                    sources[source_id] = {"filename": filename, "chunks": 0}
+                sources[source_id]["chunks"] += 1
+
+            if offset is None:
+                break
+
+        return [
+            {"source_id": source_id, **details}
+            for source_id, details in sorted(
+                sources.items(), key=lambda item: item[1]["filename"].lower()
+            )
+        ]
+
+    def search(self, query_vector, top_k: int = 5):
         results = self.client.query_points(
             collection_name=self.collection,
             query=query_vector, 
